@@ -17,13 +17,13 @@ class Estado{
 
 class Municipio{
     std::string nome;
-    Estado* estado;
+    Estado* estado = nullptr;
 
     public:
     const std::string&getNome() const{return nome;}
     Estado* getEstado() const{return estado;}
     void setNome(const std::string& v){nome = v;}
-    void setEndereco(Estado* v){estado = v;}
+    void setEstado(Estado* v){estado = v;}
 };
 
 class TipoLogradouro{
@@ -39,7 +39,7 @@ class TipoLogradouro{
 
 class Logradouro{
     std::string nome;
-    TipoLogradouro* tipologradouro;
+    TipoLogradouro* tipologradouro = nullptr;
 
     public:
     const std::string&getNome() const{return nome;}
@@ -49,11 +49,11 @@ class Logradouro{
 };
 
 class Endereco{
-    int numero;
+    int numero = 0;
     std::string complemento;
     std::string cep;
-    Municipio* municipio;
-    Logradouro* logradouro;
+    Municipio* municipio = nullptr;
+    Logradouro* logradouro = nullptr;
 
     public:
     int getNumero() const {return numero;}
@@ -74,14 +74,14 @@ class Pessoa{
     std::string telefone;
     std::string email;
     std::chrono::year_month_day dataNascimento;
-    Endereco* endereco;
+    Endereco* endereco = nullptr;
 
     public:
     const std::string&getNome() const{return nome;}
     const std::string&getTelefone() const{return telefone;}
     const std::string&getEmail() const{return email;}
     std::chrono::year_month_day getDataNascimento() const{ return dataNascimento;}
-    Endereco* getEndereco() const{return endereco;};
+    Endereco* getEndereco() const{return endereco;}
     void setNome(const std::string& v){nome = v;}
     void setTelefone(const std::string& v){telefone = v;}
     void setEmail(const std::string& v){email = v;}
@@ -118,13 +118,13 @@ class Gerente : public PessoaFisica{
     std::string pispasepnit;
 
     public:
-    int getIDGrente() const{return idGerente;}
+    int getIDGerente() const{return idGerente;}
     const std::string&getEstadoCivil() const{return estadoCivil;}
     const std::string&getFormacao() const{return formacao;}
     const std::string&getRegistroProfissional() const{return registroProfissional;}
     const std::string&getCTPS() const{return ctps;}
     const std::string&getPISPASEPNIT() const{return pispasepnit;}
-    void setNome(int v){idGerente = v;}
+    void setIDGerente(int v){idGerente = v;}
     void setEstadoCivil(const std::string& v){estadoCivil = v;}
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
@@ -147,7 +147,7 @@ class CoordenadorLocacao : public PessoaFisica{
     const std::string&getRegistroProfissional() const{return registroProfissional;}
     const std::string&getCTPS() const{return ctps;}
     const std::string&getPISPASEPNIT() const{return pispasepnit;}
-    void setNome(int v){idCoordenadorLocacao = v;}
+    void setIDCoordenadorLocacao(int v){idCoordenadorLocacao = v;}
     void setEstadoCivil(const std::string& v){estadoCivil = v;}
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
@@ -172,7 +172,7 @@ class CoordenadorImoveis : public PessoaFisica{
     const std::string&getCTPS() const{return ctps;}
     const std::string&getPISPASEPNIT() const{return pispasepnit;}
     const std::string&getInscricaoCreci() const{return inscricaoCRECI;}
-    void setNome(int v){idCoordenadorImoveis = v;}
+    void setIDCoordenadorImoveis(int v){idCoordenadorImoveis = v;}
     void setEstadoCivil(const std::string& v){estadoCivil = v;}
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
@@ -183,43 +183,93 @@ class CoordenadorImoveis : public PessoaFisica{
 
 class Cliente{
     int idCliente = UNSAVED_ID;
-    Pessoa* pessoa;
+    Pessoa* pessoa = nullptr;
 
     public:
-    int getidCliente() const;
-    void setidCliente(int v);
+    int getIDCliente() const{return idCliente;}
+    Pessoa* getPessoa() const{return pessoa;}
+    void setIDCliente(int v){idCliente = v;}
+    void setPessoa(Pessoa* v){pessoa = v;}
 };
 
 class Proprietario{
     int idProprietario = UNSAVED_ID;
-    Pessoa* pessoa;
+    Pessoa* pessoa = nullptr;
+
+    public:
+    int getIDProprietario() const{return idProprietario;}
+    Pessoa* getPessoa() const{return pessoa;}
+    void setIDProprietario(int v){idProprietario = v;}
+    void setPessoa(Pessoa* v){pessoa = v;}
 };
 
 class Imovel{
     int idImovel = UNSAVED_ID;
     std::string tipo;
-    double areaImovel;
-    double areaConstruida;
-    int quartos;
-    int banheiros;
-    int vagasGaragem;
-    double valor;
+    double areaImovel = 0;
+    double areaConstruida = 0;
+    int quartos = 0;
+    int banheiros = 0;
+    int vagasGaragem = 0;
+    double valor = 0;
     std::string matricula;
     std::string cartorio;
     std::string conservacao;
     std::string situacao;
-    Proprietario* proprietario;
-    Endereco* endereco;
+    Proprietario* proprietario = nullptr;
+    Endereco* endereco = nullptr;
+
+    public:
+    int getIDImovel() const{return idImovel;}
+    const std::string&getTipo() const{return tipo;}
+    double getAreaImovel() const{return areaImovel;}
+    double getAreaConstruida() const{return areaConstruida;}
+    int getQuartos() const{return quartos;}
+    int getBanheiros() const{return banheiros;}
+    int getVagasGaragem() const{return vagasGaragem;}
+    double getValor() const{return valor;}
+    const std::string&getMatricula() const{return matricula;}
+    const std::string&getCartorio() const{return cartorio;}
+    const std::string&getConservacao() const{return conservacao;}
+    const std::string&getSituacao() const{return situacao;}
+    Proprietario* getProprietario() const{return proprietario;}
+    Endereco* getEndereco() const{return endereco;}
+    void setIDImovel(int v){idImovel = v;}
+    void setTipo(const std::string& v){tipo = v;}
+    void setAreaImovel(double v){areaImovel = v;}
+    void setAreaConstruida(double v){areaConstruida = v;}
+    void setQuartos(int v){quartos = v;}
+    void setBanheiros(int v){banheiros = v;}
+    void setVagasGaragem(int v){vagasGaragem = v;}
+    void setValor(double v){valor = v;}
+    void setMatricula(const std::string& v){matricula = v;}
+    void setCartorio(const std::string& v){cartorio = v;}
+    void setConservacao(const std::string& v){conservacao = v;}
+    void setSituacao(const std::string& v){situacao = v;}
+    void setProprietario(Proprietario* v){proprietario = v;}
+    void setEndereco(Endereco* v){endereco = v;}
 };
 
 class TipoDocumento{
     std::string nome;
+
+    public:
+    const std::string&getNome() const{return nome;}
+    void setNome(const std::string& v){nome = v;}
 };
 
 class Solicitacao{
     int idSolicitacao = UNSAVED_ID;
     std::string situacao;
     std::chrono::year_month_day data;
+
+    public:
+    int getIDSolicitacao() const{return idSolicitacao;}
+    const std::string&getSituacao() const{return situacao;}
+    const std::chrono::year_month_day&getData() const{return data;}
+    void setIDSolicitacao(int v){idSolicitacao = v;}
+    void setSituacao(const std::string& v){situacao = v;}
+    void setData(const std::chrono::year_month_day& v){data = v;}
 };
 
 class Documento{
@@ -228,19 +278,50 @@ class Documento{
     std::string arquivo;
     std::chrono::year_month_day dataEmissao;
     std::chrono::year_month_day dataValidade;
-    Pessoa* pessoa;
-    TipoDocumento* tipodocumento;
-    Solicitacao* solicitacao;
-    Imovel* imovel;
+    Pessoa* pessoa = nullptr;
+    TipoDocumento* tipodocumento = nullptr;
+    Solicitacao* solicitacao = nullptr;
+    Imovel* imovel = nullptr;
+
+    public:
+    int getIDDocumento() const{return idDocumento;}
+    const std::string&getNome() const{return nome;}
+    const std::string&getArquivo() const{return arquivo;}
+    const std::chrono::year_month_day&getDataEmissao() const{return dataEmissao;}
+    const std::chrono::year_month_day&getDataValidade() const{return dataValidade;}
+    Pessoa* getPessoa() const{return pessoa;}
+    TipoDocumento* getTipoDocumento() const{return tipodocumento;}
+    Solicitacao* getSolicitacao() const{return solicitacao;}
+    Imovel* getImovel() const{return imovel;}
+    void setIDDocumento(int v){idDocumento = v;}
+    void setNome(const std::string& v){nome = v;}
+    void setArquivo(const std::string& v){arquivo = v;}
+    void setDataEmissao(const std::chrono::year_month_day& v){dataEmissao = v;}
+    void setDataValidade(const std::chrono::year_month_day& v){dataValidade = v;}
+    void setPessoa(Pessoa* v){pessoa = v;}
+    void setTipoDocumento(TipoDocumento* v){tipodocumento = v;}
+    void setSolicitacao(Solicitacao* v){solicitacao = v;}
+    void setImovel(Imovel* v){imovel = v;}
 };
 
 class Divulgacao{
     std::chrono::year_month_day dataDivulgacao;
+    std::string canal;
     std::string situacao;
-    Imovel* imovel;
+    Imovel* imovel = nullptr;
 
     public:
-    Divulgacao(Imovel* imovel, std::chrono::year_month_day data, std::string canal);
+    Divulgacao() = default;
+    Divulgacao(Imovel* imovel, std::chrono::year_month_day data, std::string canal)
+        : dataDivulgacao(data), canal(canal), imovel(imovel) {}
+    const std::chrono::year_month_day&getDataDivulgacao() const{return dataDivulgacao;}
+    const std::string&getCanal() const{return canal;}
+    const std::string&getSituacao() const{return situacao;}
+    Imovel* getImovel() const{return imovel;}
+    void setCanal(const std::string& v){canal = v;}
+    void setDataDivulgacao(const std::chrono::year_month_day& v){dataDivulgacao = v;}
+    void setSituacao(const std::string& v){situacao = v;}
+    void setImovel(Imovel* v){imovel = v;}
 };
 
 class Visita{
@@ -251,13 +332,39 @@ class Visita{
     std::string situacao;
     std::string resultado;
     std::string observacoes;
-    Cliente* cliente;
-    CoordenadorImoveis* coordenadorimoveis;
-    Imovel* imovel;
+    Cliente* cliente = nullptr;
+    CoordenadorImoveis* coordenadorimoveis = nullptr;
+    Imovel* imovel = nullptr;
+
+    public:
+    int getIDVisita() const{return idVisita;}
+    const std::chrono::year_month_day&getData() const{return data;}
+    const std::string&getHorario() const{return horario;}
+    const std::chrono::system_clock::time_point&getDataHoraInicio() const{return dataHoraInicio;}
+    const std::string&getSituacao() const{return situacao;}
+    const std::string&getResultado() const{return resultado;}
+    const std::string&getObservacoes() const{return observacoes;}
+    Cliente* getCliente() const{return cliente;}
+    CoordenadorImoveis* getCoordenadorImoveis() const{return coordenadorimoveis;}
+    Imovel* getImovel() const{return imovel;}
+    void setIDVisita(int v){idVisita = v;}
+    void setData(const std::chrono::year_month_day& v){data = v;}
+    void setHorario(const std::string& v){horario = v;}
+    void setDataHoraInicio(const std::chrono::system_clock::time_point& v){dataHoraInicio = v;}
+    void setSituacao(const std::string& v){situacao = v;}
+    void setResultado(const std::string& v){resultado = v;}
+    void setObservacoes(const std::string& v){observacoes = v;}
+    void setCliente(Cliente* v){cliente = v;}
+    void setCoordenadorImoveis(CoordenadorImoveis* v){coordenadorimoveis = v;}
+    void setImovel(Imovel* v){imovel = v;}
 };
 
 class TipoContrato{
     std::string nome;
+
+    public:
+    const std::string&getNome() const{return nome;}
+    void setNome(const std::string& v){nome = v;}
 };
 
 class Contrato;
@@ -273,27 +380,51 @@ enum class SituacaoContrato{
 class Pendencia{
     std::string descricaoPendencia;
     std::chrono::year_month_day prazo;
+
+    public:
+    const std::string&getDescricaoPendencia() const{return descricaoPendencia;}
+    const std::chrono::year_month_day&getPrazo() const{return prazo;}
+    void setDescricaoPendencia(const std::string& v){descricaoPendencia = v;}
+    void setPrazo(const std::chrono::year_month_day& v){prazo = v;}
 };
 
 class Aditivo{
     std::chrono::year_month_day data;
-    int clausula;
+    int clausula = 0;
     std::string situacao;
     std::string justificativa;
     std::string alteracao;
 
     public:
-
-    Aditivo(Contrato* contrato);
+    Aditivo() = default;
+    Aditivo(Contrato* contrato){}
+    const std::chrono::year_month_day&getData() const{return data;}
+    int getClausula() const{return clausula;}
+    const std::string&getSituacao() const{return situacao;}
+    const std::string&getJustificativa() const{return justificativa;}
+    const std::string&getAlteracao() const{return alteracao;}
+    void setData(const std::chrono::year_month_day& v){data = v;}
+    void setClausula(int v){clausula = v;}
+    void setSituacao(const std::string& v){situacao = v;}
+    void setJustificativa(const std::string& v){justificativa = v;}
+    void setAlteracao(const std::string& v){alteracao = v;}
 };
 
 class Renovacao{
-    int novoPrazo;
-    double novoValor;
+    int novoPrazo = 0;
+    double novoValor = 0;
     std::chrono::year_month_day data;
 
     public:
-    Renovacao(Contrato* contrato, int novoPrazo, double novoValor);
+    Renovacao() = default;
+    Renovacao(Contrato* contrato, int novoPrazo, double novoValor)
+        : novoPrazo(novoPrazo), novoValor(novoValor) {}
+    int getNovoPrazo() const{return novoPrazo;}
+    double getNovoValor() const{return novoValor;}
+    const std::chrono::year_month_day&getData() const{return data;}
+    void setNovoPrazo(int v){novoPrazo = v;}
+    void setNovoValor(double v){novoValor = v;}
+    void setData(const std::chrono::year_month_day& v){data = v;}
 };
 
 class Contrato{
@@ -301,18 +432,57 @@ class Contrato{
     std::chrono::year_month_day dataElaboracao;
     std::chrono::year_month_day inicioVigencia;
     std::chrono::year_month_day fimVigencia;
-    double valor;
-    int prazo;
+    double valor = 0;
+    int prazo = 0;
     std::string garantia;
-    SituacaoContrato situacao;
+    SituacaoContrato situacao = SituacaoContrato::EmElaboracao;
     std::string motivoCancelamento;
     std::chrono::year_month_day dataEnvio;
     std::chrono::year_month_day dataCancelamento;
     std::string formaEnvio;
-    Imovel* imovel;
+    Imovel* imovel = nullptr;
     std::vector<Pendencia> pendencia;
-    TipoContrato* tipocontrato;
+    TipoContrato* tipocontrato = nullptr;
     std::vector<Renovacao> renovacao;
     std::vector<Aditivo> aditivo;
-    Cliente* cliente;
+    Cliente* cliente = nullptr;
+
+    public:
+    int getIDContrato() const{return idContrato;}
+    const std::chrono::year_month_day&getDataElaboracao() const{return dataElaboracao;}
+    const std::chrono::year_month_day&getInicioVigencia() const{return inicioVigencia;}
+    const std::chrono::year_month_day&getFimVigencia() const{return fimVigencia;}
+    double getValor() const{return valor;}
+    int getPrazo() const{return prazo;}
+    const std::string&getGarantia() const{return garantia;}
+    SituacaoContrato getSituacao() const{return situacao;}
+    const std::string&getMotivoCancelamento() const{return motivoCancelamento;}
+    const std::chrono::year_month_day&getDataEnvio() const{return dataEnvio;}
+    const std::chrono::year_month_day&getDataCancelamento() const{return dataCancelamento;}
+    const std::string&getFormaEnvio() const{return formaEnvio;}
+    Imovel* getImovel() const{return imovel;}
+    const std::vector<Pendencia>&getPendencia() const{return pendencia;}
+    TipoContrato* getTipoContrato() const{return tipocontrato;}
+    const std::vector<Renovacao>&getRenovacao() const{return renovacao;}
+    const std::vector<Aditivo>&getAditivo() const{return aditivo;}
+    Cliente* getCliente() const{return cliente;}
+
+    void setIDContrato(int v){idContrato = v;}
+    void setDataElaboracao(const std::chrono::year_month_day& v){dataElaboracao = v;}
+    void setInicioVigencia(const std::chrono::year_month_day& v){inicioVigencia = v;}
+    void setFimVigencia(const std::chrono::year_month_day& v){fimVigencia = v;}
+    void setValor(double v){valor = v;}
+    void setPrazo(int v){prazo = v;}
+    void setGarantia(const std::string& v){garantia = v;}
+    void setSituacao(SituacaoContrato v){situacao = v;}
+    void setMotivoCancelamento(const std::string& v){motivoCancelamento = v;}
+    void setDataEnvio(const std::chrono::year_month_day& v){dataEnvio = v;}
+    void setDataCancelamento(const std::chrono::year_month_day& v){dataCancelamento = v;}
+    void setFormaEnvio(const std::string& v){formaEnvio = v;}
+    void setImovel(Imovel* v){imovel = v;}
+    void setPendencia(const std::vector<Pendencia>& v){pendencia = v;}
+    void setTipoContrato(TipoContrato* v){tipocontrato = v;}
+    void setRenovacao(const std::vector<Renovacao>& v){renovacao = v;}
+    void setAditivo(const std::vector<Aditivo>& v){aditivo = v;}
+    void setCliente(Cliente* v){cliente = v;}
 };
