@@ -22,7 +22,7 @@ class Municipio{
     public:
     const std::string&getNome() const{return nome;}
     Estado* getEstado() const{return estado;}
-    void setNome(const std:;string& v){nome = v;}
+    void setNome(const std::string& v){nome = v;}
     void setEndereco(Estado* v){estado = v;}
 };
 
@@ -75,18 +75,18 @@ class Pessoa{
     std::string email;
     std::chrono::year_month_day dataNascimento;
     Endereco* endereco;
-    
+
     public:
     const std::string&getNome() const{return nome;}
     const std::string&getTelefone() const{return telefone;}
-    const std::string&getEmail() const{return email}
-    std::chrono::year_month_day getDataNascimento() const{ return dataNascimento}
+    const std::string&getEmail() const{return email;}
+    std::chrono::year_month_day getDataNascimento() const{ return dataNascimento;}
     Endereco* getEndereco() const{return endereco;};
     void setNome(const std::string& v){nome = v;}
     void setTelefone(const std::string& v){telefone = v;}
-    void setEmail(const std::string& v){email = v;}~
+    void setEmail(const std::string& v){email = v;}
     void setDataNascimento(std::chrono::year_month_day v) {dataNascimento = v;}
-    void setEndereco(Endereco* v){endereco = v}
+    void setEndereco(Endereco* v){endereco = v;}
 };
 
 class PessoaJuridica : public Pessoa{
@@ -105,7 +105,7 @@ class PessoaFisica : public Pessoa{
     public:
     const std::string&getCPF() const{return cpf;}
     const std::string&getRG() const{return rg;}
-    void setCPF(const std:;string& v){cpf = v;}
+    void setCPF(const std::string& v){cpf = v;}
     void setRG(const std::string& v){rg = v;}
 };
 
@@ -129,7 +129,7 @@ class Gerente : public PessoaFisica{
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
     void setCTPS(const std::string& v){ctps = v;}
-    void setPISPASEPNIT(const std::string& v){pispasepnit = v;} 
+    void setPISPASEPNIT(const std::string& v){pispasepnit = v;}
 };
 
 class CoordenadorLocacao : public PessoaFisica{
@@ -141,7 +141,7 @@ class CoordenadorLocacao : public PessoaFisica{
     std::string pispasepnit;
 
     public:
-    int getIDCoordenadorLocacao() const{return idCoorndenadorLocacao;}
+    int getIDCoordenadorLocacao() const{return idCoordenadorLocacao;}
     const std::string&getEstadoCivil() const{return estadoCivil;}
     const std::string&getFormacao() const{return formacao;}
     const std::string&getRegistroProfissional() const{return registroProfissional;}
@@ -152,7 +152,7 @@ class CoordenadorLocacao : public PessoaFisica{
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
     void setCTPS(const std::string& v){ctps = v;}
-    void setPISPASEPNIT(const std::string& v){pispasepnit = v;} 
+    void setPISPASEPNIT(const std::string& v){pispasepnit = v;}
 };
 
 class CoordenadorImoveis : public PessoaFisica{
@@ -165,19 +165,19 @@ class CoordenadorImoveis : public PessoaFisica{
     std::string inscricaoCRECI;
 
     public:
-    int getIDCoordenadorImoveis() const{return idCoorndenadorImoveis;}
+    int getIDCoordenadorImoveis() const{return idCoordenadorImoveis;}
     const std::string&getEstadoCivil() const{return estadoCivil;}
     const std::string&getFormacao() const{return formacao;}
     const std::string&getRegistroProfissional() const{return registroProfissional;}
     const std::string&getCTPS() const{return ctps;}
     const std::string&getPISPASEPNIT() const{return pispasepnit;}
-    const syd::string&getInscricaoCreci() const{return inscricaoCRECI;}
+    const std::string&getInscricaoCreci() const{return inscricaoCRECI;}
     void setNome(int v){idCoordenadorImoveis = v;}
     void setEstadoCivil(const std::string& v){estadoCivil = v;}
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
     void setCTPS(const std::string& v){ctps = v;}
-    void setPISPASEPNIT(const std::string& v){pispasepnit = v;} 
+    void setPISPASEPNIT(const std::string& v){pispasepnit = v;}
     void setInscricaoCreci(const std::string& v){inscricaoCRECI = v;}
 };
 
@@ -260,6 +260,41 @@ class TipoContrato{
     std::string nome;
 };
 
+class Contrato;
+
+enum class SituacaoContrato{
+    EmElaboracao,
+    Elaborado,
+    AguardandoAssinatura,
+    Vigente,
+    Cancelado
+};
+
+class Pendencia{
+    std::string descricaoPendencia;
+    std::chrono::year_month_day prazo;
+};
+
+class Aditivo{
+    std::chrono::year_month_day data;
+    int clausula;
+    std::string situacao;
+    std::string justificativa;
+    std::string alteracao;
+
+    public:
+
+    Aditivo(Contrato* contrato);
+};
+
+class Renovacao{
+    int novoPrazo;
+    double novoValor;
+    std::chrono::year_month_day data;
+
+    public:
+    Renovacao(Contrato* contrato, int novoPrazo, double novoValor);
+};
 
 class Contrato{
     int idContrato = UNSAVED_ID;
@@ -280,38 +315,4 @@ class Contrato{
     std::vector<Renovacao> renovacao;
     std::vector<Aditivo> aditivo;
     Cliente* cliente;
-};
-
-class Pendencia{
-    std::string descricaoPendencia;
-    std::chrono::year_month_day prazo;
-};
-
-class Aditivo{
-    std::chrono::year_month_day data;
-    int clausula;
-    std::string situacao;
-    std::string justificativa;
-    std::string alteracao;
-    
-    public:
-    
-    Aditivo(Contrato* contrato);
-};
-
-class Renovacao{
-    int novoPrazo;
-    double novoValor;
-    std::chrono::year_month_day data;
-    
-    public:
-    Renovacao(Contrato* contrato, int novoPrazo, double novoValor);
-};
-
-enum class SituacaoContrato{
-    EmElaboracao,
-    Elaborado,
-    AguardandoAssinatura,
-    Vigente,
-    Cancelado
 };
