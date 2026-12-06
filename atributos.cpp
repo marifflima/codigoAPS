@@ -4,6 +4,17 @@
 
 #define UNSAVED_ID 0
 
+#define MAX_CLIENTES 100
+#define MAX_IMOVEIS 100
+#define MAX_CONTRATOS 100
+#define MAX_PENDENCIA 100
+#define MAX_RENOVACAO 100
+#define MAX_ADITIVO 100
+#define MAX_VISITA 100
+#define MAX_SOLICITACAO 100
+#define MAX_DOCUMENTO 100
+#define MAX_DIVULGACAO 100
+
 class Estado{
     std::string nome;
     std::string sigla;
@@ -305,6 +316,7 @@ class Documento{
 };
 
 class Divulgacao{
+    int idDivulgacao = UNSAVED_ID;
     std::chrono::year_month_day dataDivulgacao;
     std::string canal;
     std::string situacao;
@@ -314,10 +326,12 @@ class Divulgacao{
     Divulgacao() = default;
     Divulgacao(Imovel* imovel, std::chrono::year_month_day data, std::string canal)
         : dataDivulgacao(data), canal(canal), imovel(imovel) {}
+    int getIDDivulgacao() const{return idDivulgacao;}
     const std::chrono::year_month_day&getDataDivulgacao() const{return dataDivulgacao;}
     const std::string&getCanal() const{return canal;}
     const std::string&getSituacao() const{return situacao;}
     Imovel* getImovel() const{return imovel;}
+    void setIDDivulgacao(int v){idDivulgacao = v;}
     void setCanal(const std::string& v){canal = v;}
     void setDataDivulgacao(const std::chrono::year_month_day& v){dataDivulgacao = v;}
     void setSituacao(const std::string& v){situacao = v;}
@@ -378,17 +392,21 @@ enum class SituacaoContrato{
 };
 
 class Pendencia{
+    int IdPendencia = UNSAVED_ID;
     std::string descricaoPendencia;
     std::chrono::year_month_day prazo;
 
     public:
+    int getIDPendencia() const{return IdPendencia;}
     const std::string&getDescricaoPendencia() const{return descricaoPendencia;}
     const std::chrono::year_month_day&getPrazo() const{return prazo;}
+    void setIDPendencia(int v){IdPendencia = v;}
     void setDescricaoPendencia(const std::string& v){descricaoPendencia = v;}
     void setPrazo(const std::chrono::year_month_day& v){prazo = v;}
 };
 
 class Aditivo{
+    int idAditivo = UNSAVED_ID;
     std::chrono::year_month_day data;
     int clausula = 0;
     std::string situacao;
@@ -398,12 +416,14 @@ class Aditivo{
     public:
     Aditivo() = default;
     Aditivo(Contrato* contrato){}
+    int getIDAditivo() const{return idAditivo;}
     const std::chrono::year_month_day&getData() const{return data;}
     int getClausula() const{return clausula;}
     const std::string&getSituacao() const{return situacao;}
     const std::string&getJustificativa() const{return justificativa;}
     const std::string&getAlteracao() const{return alteracao;}
     void setData(const std::chrono::year_month_day& v){data = v;}
+    void setIDAditivo(int v){idAditivo = v;}
     void setClausula(int v){clausula = v;}
     void setSituacao(const std::string& v){situacao = v;}
     void setJustificativa(const std::string& v){justificativa = v;}
@@ -411,6 +431,7 @@ class Aditivo{
 };
 
 class Renovacao{
+    int idRenovacao = UNSAVED_ID;
     int novoPrazo = 0;
     double novoValor = 0;
     std::chrono::year_month_day data;
@@ -419,9 +440,11 @@ class Renovacao{
     Renovacao() = default;
     Renovacao(Contrato* contrato, int novoPrazo, double novoValor)
         : novoPrazo(novoPrazo), novoValor(novoValor) {}
+    int getIDRenovacao() const{return idRenovacao;}
     int getNovoPrazo() const{return novoPrazo;}
     double getNovoValor() const{return novoValor;}
     const std::chrono::year_month_day&getData() const{return data;}
+    void setIDRenovacao(int v){idRenovacao = v;};
     void setNovoPrazo(int v){novoPrazo = v;}
     void setNovoValor(double v){novoValor = v;}
     void setData(const std::chrono::year_month_day& v){data = v;}
