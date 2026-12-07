@@ -163,44 +163,111 @@ class DocumentoManager{
     }
 };
 
-class ContratoManager{
+class ContratoManager {
     DAOManager* daoManager;
     Contrato* contratoAtual = nullptr;
 
-    public:
+public:
     ContratoManager(DAOManager* d) : daoManager(d) {}
 
-    bool selecionarClienteEImovel(int idCliente, int idImovel){
-        contratoAtual = nullptr;
-
-        Cliente* cliente = daoManager->getClienteDAO()->retrieve(idCliente);
-        Imovel* imovel = daoManager->getImovelDAO()->retrieve(idImovel);
-        if(cliente == nullptr || imovel == nullptr) return false;
-        if(imovel->getSituacao() != "disponivel") return false;
-
+    // elaborar
+    bool solicitarElaboracao() {
         contratoAtual = daoManager->getContratoDAO()->create();
-        contratoAtual->setCliente(cliente);
-        contratoAtual->setImovel(imovel);
+        if (contratoAtual == nullptr) return false;
+
         contratoAtual->setSituacao(SituacaoContrato::EmElaboracao);
         return daoManager->getContratoDAO()->update(contratoAtual);
     }
 
-    bool informarCondicoes(float valor, int prazo, const std::chrono::year_month_day& dataInicio, const std::string& garantia){
-        if(contratoAtual == nullptr) return false;
-        if(contratoAtual->getSituacao() != SituacaoContrato::EmElaboracao) return false;
-        if(valor <= 0 || prazo <= 0 || !dataInicio.ok()) return false;
+    bool selecionarClienteEImovel(int idCliente, int idImovel) {
+        if (contratoAtual == nullptr) return false;
+        if (contratoAtual->getSituacao() != SituacaoContrato::EmElaboracao) return false;
+
+        Cliente* cliente = daoManager->getClienteDAO()->retrieve(idCliente);
+        Imovel* imovel = daoManager->getImovelDAO()->retrieve(idImovel);
+        if (cliente == nullptr || imovel == nullptr) return false;
+        if (imovel->getSituacao() != "disponivel") return false;
+
+        contratoAtual->setCliente(cliente);
+        contratoAtual->setImovel(imovel);
+        return daoManager->getContratoDAO()->update(contratoAtual);
+    }
+
+    bool informarCondicoes(float valor, int prazo, const std::chrono::year_month_day& dataInicio, const std::string& garantia) {
+        if (contratoAtual == nullptr) return false;
+        if (contratoAtual->getSituacao() != SituacaoContrato::EmElaboracao) return false;
+        if (valor <= 0 || prazo <= 0 || !dataInicio.ok()) return false;
 
         Imovel* imovel = contratoAtual->getImovel();
-        if(imovel == nullptr) return false;
+        if (imovel == nullptr) return false;
 
         contratoAtual->setValor(valor);
         contratoAtual->setPrazo(prazo);
         contratoAtual->setInicioVigencia(dataInicio);
         contratoAtual->setGarantia(garantia);
         contratoAtual->setSituacao(SituacaoContrato::Elaborado);
-        if(!daoManager->getContratoDAO()->update(contratoAtual)) return false;
+        if (!daoManager->getContratoDAO()->update(contratoAtual)) return false;
 
         imovel->setSituacao("locado");
         return daoManager->getImovelDAO()->update(imovel);
+    }
+
+    // renovar
+    bool solicitarRenovacao() {
+        contratoAtual = nullptr;
+        return true;
+    }
+
+    bool selecionarContrato(int idContrato) {
+        contratoAtual = daoManager->getContratoDAO()->retrieve(idContrato);
+        return contratoAtual != nullptr;
+    }
+
+    bool informarCondicoesRenovacao(float novoValor, int novoPrazo, const std::chrono::year_month_day& novaDataInicio) {
+        if (contratoAtual == nullptr) return false;
+        if (novoValor <= 0 || novoPrazo <= 0 || !novaDataInicio.ok()) return false;
+
+        Renovacao* renovacao = daoManager->getRenovacaoDAO()->create();
+        if (renovacao == nullptr) return false;
+
+        renovacao->setContrato(contratoAtual);
+        renovacao->setValor(novoValor);
+        renovacao->setPrazo(novoPrazo);
+        renovacao->setDataInicio(novaDataInicio);
+        if (!daoManager->getRenovacaoDAO()->update(renovacao)) return false;
+
+        contratoAtual->setValor(novoValor);
+        contratoAtual->setPrazo(novoPrazo);
+        contratoAtual->setInicioVigencia(novaDataInicio);
+        return daoManager->getContratoDAO()->update(contratoAtual);
+    }
+
+    // cancelar
+    bool solicitarCancelamento() {
+        contratoAtual = nullptr;
+        return true;
+    }
+
+    bool selecionarContratoParaCancelamento(int idContrato) {
+        Contrato* c = daoManager->getContratoDAO()->retrieve(idContrato);
+        if (c == nullptr) return false;
+        contratoAtual = c;
+        return true;
+    }
+
+    bool informarMotivoEConfirmar(const std::string& motivo) {
+        if (contratoAtual == nullptr) return false;
+        if (motivo.empty()) return false;
+
+        contratoAtual->setSituacao(SituacaoContrato::Cancelado);
+        if (!daoManager->getContratoDAO()->update(contratoAtual)) return false;
+
+        Imovel* imovel = contratoAtual->getImovel();
+        if (imovel != nullptr) {
+            imovel->setSituacao("disponivel");
+            return daoManager->getImovelDAO()->update(imovel);
+        }
+
+        return true;
     }
 };
