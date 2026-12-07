@@ -162,3 +162,45 @@ class DocumentoManager{
         return true;
     }
 };
+
+class ContratoManager{
+    DAOManager* daoManager;
+    Contrato* contratoAtual = nullptr;
+
+    public:
+    ContratoManager(DAOManager* d) : daoManager(d) {}
+
+    bool selecionarClienteEImovel(int idCliente, int idImovel){
+        contratoAtual = nullptr;
+
+        Cliente* cliente = daoManager->getClienteDAO()->retrieve(idCliente);
+        Imovel* imovel = daoManager->getImovelDAO()->retrieve(idImovel);
+        if(cliente == nullptr || imovel == nullptr) return false;
+        if(imovel->getSituacao() != "disponivel") return false;
+
+        contratoAtual = daoManager->getContratoDAO()->create();
+        contratoAtual->setCliente(cliente);
+        contratoAtual->setImovel(imovel);
+        contratoAtual->setSituacao(SituacaoContrato::EmElaboracao);
+        return daoManager->getContratoDAO()->update(contratoAtual);
+    }
+
+    bool informarCondicoes(float valor, int prazo, const std::chrono::year_month_day& dataInicio, const std::string& garantia){
+        if(contratoAtual == nullptr) return false;
+        if(contratoAtual->getSituacao() != SituacaoContrato::EmElaboracao) return false;
+        if(valor <= 0 || prazo <= 0 || !dataInicio.ok()) return false;
+
+        Imovel* imovel = contratoAtual->getImovel();
+        if(imovel == nullptr) return false;
+
+        contratoAtual->setValor(valor);
+        contratoAtual->setPrazo(prazo);
+        contratoAtual->setInicioVigencia(dataInicio);
+        contratoAtual->setGarantia(garantia);
+        contratoAtual->setSituacao(SituacaoContrato::Elaborado);
+        if(!daoManager->getContratoDAO()->update(contratoAtual)) return false;
+
+        imovel->setSituacao("locado");
+        return daoManager->getImovelDAO()->update(imovel);
+    }
+};
