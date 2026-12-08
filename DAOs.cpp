@@ -10,8 +10,10 @@ class ClienteDAO{
 
     public:
     ~ClienteDAO(){
-        for(int i = 0; i<clientes_Count; i++)
-        delete dataBase[i];
+        for(int i = 0; i<clientes_Count; i++){
+            destruirPessoa(dataBase[i]->getPessoa());
+            delete dataBase[i];
+        }
     }
 
     Cliente* create(){
@@ -51,6 +53,7 @@ class ClienteDAO{
                 for(int j = i; j < clientes_Count - 1; j++)
                     dataBase[j] = dataBase[j + 1];
                 clientes_Count--;
+                destruirPessoa(removido->getPessoa());
                 delete removido;
                 return true;
             }
@@ -65,8 +68,6 @@ class ClienteDAO{
 
 };
 
-//--------------------------------------------------------------------------------------------------------//
-
 class ImovelDAO{
     Imovel* dataBase[MAX_IMOVEIS];
     int imoveis_Count = 0;
@@ -74,8 +75,10 @@ class ImovelDAO{
 
     public:
     ~ImovelDAO(){
-        for(int i = 0; i<imoveis_Count; i++)
-        delete dataBase[i];
+        for(int i = 0; i<imoveis_Count; i++){
+            destruirEndereco(dataBase[i]->getEndereco());
+            delete dataBase[i];
+        }
     }
 
     Imovel* create(){
@@ -115,6 +118,7 @@ class ImovelDAO{
                 for(int j = i; j < imoveis_Count - 1; j++)
                     dataBase[j] = dataBase[j + 1];
                 imoveis_Count--;
+                destruirEndereco(removido->getEndereco());
                 delete removido;
                 return true;
             }
@@ -137,8 +141,6 @@ class ImovelDAO{
     }
 
 };
-
-//---------------------------------------------------------------------------------------------------//
 
 class ContratoDAO{
     Contrato* dataBase[MAX_CONTRATOS];
@@ -211,8 +213,6 @@ class ContratoDAO{
 
 };
 
-//--------------------------------------------------------------------------------------------------//
-
 class PendenciaDAO{
     Pendencia* dataBase[MAX_PENDENCIA];
     int pendencia_Count = 0;
@@ -274,8 +274,6 @@ class PendenciaDAO{
     }
 
 };
-
-//--------------------------------------------------------------------------------------------------//
 
 class RenovacaoDAO{
     Renovacao* dataBase[MAX_RENOVACAO];
@@ -339,8 +337,6 @@ class RenovacaoDAO{
 
 };
 
-//--------------------------------------------------------------------------------------------//
-
 class AditivoDAO{
     Aditivo* dataBase[MAX_ADITIVO];
     int aditivo_Count = 0;
@@ -402,8 +398,6 @@ class AditivoDAO{
     }
 
 };
-
-//-------------------------------------------------------------------------------------//
 
 class VisitaDAO{
     Visita* dataBase[MAX_VISITA];
@@ -467,8 +461,6 @@ class VisitaDAO{
 
 };
 
-//----------------------------------------------------------------------------------------------//
-
 class SolicitacaoDAO{
     Solicitacao* dataBase[MAX_SOLICITACAO];
     int solicitacao_Count = 0;
@@ -530,7 +522,7 @@ class SolicitacaoDAO{
     }
 
 };
-//---------------------------------------------------------------------------------------------//
+
 
 class DocumentoDAO{
     Documento* dataBase[MAX_DOCUMENTO];
@@ -594,8 +586,6 @@ class DocumentoDAO{
 
 };
 
-//---------------------------------------------------------------------------//
-
 class DivulgacaoDAO{
     Divulgacao* dataBase[MAX_DIVULGACAO];
     int divulgacao_Count = 0;
@@ -653,6 +643,262 @@ class DivulgacaoDAO{
 
     Divulgacao** list(int& count){
         count = divulgacao_Count;
+        return dataBase;
+    }
+};
+
+class GerenteDAO{
+    Gerente* dataBase[MAX_GERENTES];
+    int gerentes_Count = 0;
+    int proximoID = 1;
+
+    public:
+    ~GerenteDAO(){
+        for(int i = 0; i < gerentes_Count; i++){
+            destruirEndereco(dataBase[i]->getEndereco());
+            delete dataBase[i];
+        }
+    }
+
+    Gerente* create(){
+        return new Gerente();
+    }
+
+    Gerente* retrieve(int id){
+        for(int i = 0; i < gerentes_Count; i++){
+            if(dataBase[i]->getIDGerente() == id)
+                return dataBase[i];
+        }
+        return nullptr;
+    }
+
+    bool update(Gerente* gerente){
+        if(gerente == nullptr) return false;
+
+        if(gerente->getIDGerente() == UNSAVED_ID){
+            if(gerentes_Count >= MAX_GERENTES) return false;
+            gerente->setIDGerente(proximoID++);
+            dataBase[gerentes_Count++] = gerente;
+            return true;
+        }
+
+        Gerente* gerenteDB = retrieve(gerente->getIDGerente());
+        if(gerenteDB == nullptr) return false;
+        if(gerenteDB != gerente) *gerenteDB = *gerente;
+        return true;
+    }
+
+    bool remove(Gerente* gerente){
+        if(gerente == nullptr) return false;
+
+        for(int i = 0; i < gerentes_Count; i++){
+            if(dataBase[i]->getIDGerente() == gerente->getIDGerente()){
+                Gerente* removido = dataBase[i];
+                for(int j = i; j < gerentes_Count - 1; j++)
+                    dataBase[j] = dataBase[j + 1];
+                gerentes_Count--;
+                destruirEndereco(removido->getEndereco());
+                delete removido;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Gerente** list(int& count){
+        count = gerentes_Count;
+        return dataBase;
+    }
+};
+
+class CoordenadorLocacaoDAO{
+    CoordenadorLocacao* dataBase[MAX_COORDENADORES_LOCACAO];
+    int coordenadores_Count = 0;
+    int proximoID = 1;
+
+    public:
+    ~CoordenadorLocacaoDAO(){
+        for(int i = 0; i < coordenadores_Count; i++){
+            destruirEndereco(dataBase[i]->getEndereco());
+            delete dataBase[i];
+        }
+    }
+
+    CoordenadorLocacao* create(){
+        return new CoordenadorLocacao();
+    }
+
+    CoordenadorLocacao* retrieve(int id){
+        for(int i = 0; i < coordenadores_Count; i++){
+            if(dataBase[i]->getIDCoordenadorLocacao() == id)
+                return dataBase[i];
+        }
+        return nullptr;
+    }
+
+    bool update(CoordenadorLocacao* coord){
+        if(coord == nullptr) return false;
+
+        if(coord->getIDCoordenadorLocacao() == UNSAVED_ID){
+            if(coordenadores_Count >= MAX_COORDENADORES_LOCACAO) return false;
+            coord->setIDCoordenadorLocacao(proximoID++);
+            dataBase[coordenadores_Count++] = coord;
+            return true;
+        }
+
+        CoordenadorLocacao* coordDB = retrieve(coord->getIDCoordenadorLocacao());
+        if(coordDB == nullptr) return false;
+        if(coordDB != coord) *coordDB = *coord;
+        return true;
+    }
+
+    bool remove(CoordenadorLocacao* coord){
+        if(coord == nullptr) return false;
+
+        for(int i = 0; i < coordenadores_Count; i++){
+            if(dataBase[i]->getIDCoordenadorLocacao() == coord->getIDCoordenadorLocacao()){
+                CoordenadorLocacao* removido = dataBase[i];
+                for(int j = i; j < coordenadores_Count - 1; j++)
+                    dataBase[j] = dataBase[j + 1];
+                coordenadores_Count--;
+                destruirEndereco(removido->getEndereco());
+                delete removido;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    CoordenadorLocacao** list(int& count){
+        count = coordenadores_Count;
+        return dataBase;
+    }
+};
+
+class CorretorImoveisDAO{
+    CorretorImoveis* dataBase[MAX_CORRETORES_IMOVEIS];
+    int corretores_Count = 0;
+    int proximoID = 1;
+
+    public:
+    ~CorretorImoveisDAO(){
+        for(int i = 0; i < corretores_Count; i++){
+            destruirEndereco(dataBase[i]->getEndereco());
+            delete dataBase[i];
+        }
+    }
+
+    CorretorImoveis* create(){
+        return new CorretorImoveis();
+    }
+
+    CorretorImoveis* retrieve(int id){
+        for(int i = 0; i < corretores_Count; i++){
+            if(dataBase[i]->getIDCorretorImoveis() == id)
+                return dataBase[i];
+        }
+        return nullptr;
+    }
+
+    bool update(CorretorImoveis* corretor){
+        if(corretor == nullptr) return false;
+
+        if(corretor->getIDCorretorImoveis() == UNSAVED_ID){
+            if(corretores_Count >= MAX_CORRETORES_IMOVEIS) return false;
+            corretor->setIDCorretorImoveis(proximoID++);
+            dataBase[corretores_Count++] = corretor;
+            return true;
+        }
+
+        CorretorImoveis* corretorDB = retrieve(corretor->getIDCorretorImoveis());
+        if(corretorDB == nullptr) return false;
+        if(corretorDB != corretor) *corretorDB = *corretor;
+        return true;
+    }
+
+    bool remove(CorretorImoveis* corretor){
+        if(corretor == nullptr) return false;
+
+        for(int i = 0; i < corretores_Count; i++){
+            if(dataBase[i]->getIDCorretorImoveis() == corretor->getIDCorretorImoveis()){
+                CorretorImoveis* removido = dataBase[i];
+                for(int j = i; j < corretores_Count - 1; j++)
+                    dataBase[j] = dataBase[j + 1];
+                corretores_Count--;
+                destruirEndereco(removido->getEndereco());
+                delete removido;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    CorretorImoveis** list(int& count){
+        count = corretores_Count;
+        return dataBase;
+    }
+};
+
+class ProprietarioDAO{
+    Proprietario* dataBase[MAX_PROPRIETARIOS];
+    int proprietarios_Count = 0;
+    int proximoID = 1;
+
+    public:
+    ~ProprietarioDAO(){
+        for(int i = 0; i < proprietarios_Count; i++){
+            destruirPessoa(dataBase[i]->getPessoa());
+            delete dataBase[i];
+        }
+    }
+
+    Proprietario* create(){
+        return new Proprietario();
+    }
+
+    Proprietario* retrieve(int id){
+        for(int i = 0; i < proprietarios_Count; i++){
+            if(dataBase[i]->getIDProprietario() == id)
+                return dataBase[i];
+        }
+        return nullptr;
+    }
+
+    bool update(Proprietario* proprietario){
+        if(proprietario == nullptr) return false;
+
+        if(proprietario->getIDProprietario() == UNSAVED_ID){
+            if(proprietarios_Count >= MAX_PROPRIETARIOS) return false;
+            proprietario->setIDProprietario(proximoID++);
+            dataBase[proprietarios_Count++] = proprietario;
+            return true;
+        }
+
+        Proprietario* proprietarioDB = retrieve(proprietario->getIDProprietario());
+        if(proprietarioDB == nullptr) return false;
+        if(proprietarioDB != proprietario) *proprietarioDB = *proprietario;
+        return true;
+    }
+
+    bool remove(Proprietario* proprietario){
+        if(proprietario == nullptr) return false;
+
+        for(int i = 0; i < proprietarios_Count; i++){
+            if(dataBase[i]->getIDProprietario() == proprietario->getIDProprietario()){
+                Proprietario* removido = dataBase[i];
+                for(int j = i; j < proprietarios_Count - 1; j++)
+                    dataBase[j] = dataBase[j + 1];
+                proprietarios_Count--;
+                destruirPessoa(removido->getPessoa());
+                delete removido;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Proprietario** list(int& count){
+        count = proprietarios_Count;
         return dataBase;
     }
 };

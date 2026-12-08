@@ -1,3 +1,4 @@
+#pragma once
 #include <chrono>
 #include <vector>
 #include <string>
@@ -14,6 +15,10 @@
 #define MAX_SOLICITACAO 100
 #define MAX_DOCUMENTO 100
 #define MAX_DIVULGACAO 100
+#define MAX_GERENTES 100
+#define MAX_COORDENADORES_LOCACAO 100
+#define MAX_CORRETORES_IMOVEIS 100
+#define MAX_PROPRIETARIOS 100
 
 class Estado{
     std::string nome;
@@ -88,6 +93,7 @@ class Pessoa{
     Endereco* endereco = nullptr;
 
     public:
+    virtual ~Pessoa() = default;
     const std::string&getNome() const{return nome;}
     const std::string&getTelefone() const{return telefone;}
     const std::string&getEmail() const{return email;}
@@ -166,8 +172,8 @@ class CoordenadorLocacao : public PessoaFisica{
     void setPISPASEPNIT(const std::string& v){pispasepnit = v;}
 };
 
-class CoordenadorImoveis : public PessoaFisica{
-    int idCoordenadorImoveis = UNSAVED_ID;
+class CorretorImoveis : public PessoaFisica{
+    int idCorretorImoveis = UNSAVED_ID;
     std::string estadoCivil;
     std::string formacao;
     std::string registroProfissional;
@@ -176,14 +182,14 @@ class CoordenadorImoveis : public PessoaFisica{
     std::string inscricaoCRECI;
 
     public:
-    int getIDCoordenadorImoveis() const{return idCoordenadorImoveis;}
+    int getIDCorretorImoveis() const{return idCorretorImoveis;}
     const std::string&getEstadoCivil() const{return estadoCivil;}
     const std::string&getFormacao() const{return formacao;}
     const std::string&getRegistroProfissional() const{return registroProfissional;}
     const std::string&getCTPS() const{return ctps;}
     const std::string&getPISPASEPNIT() const{return pispasepnit;}
     const std::string&getInscricaoCreci() const{return inscricaoCRECI;}
-    void setIDCoordenadorImoveis(int v){idCoordenadorImoveis = v;}
+    void setIDCorretorImoveis(int v){idCorretorImoveis = v;}
     void setEstadoCivil(const std::string& v){estadoCivil = v;}
     void setFormacao(const std::string& v){formacao = v;}
     void setRegistroProfissional(const std::string& v){registroProfissional = v;}
@@ -347,7 +353,7 @@ class Visita{
     std::string resultado;
     std::string observacoes;
     Cliente* cliente = nullptr;
-    CoordenadorImoveis* coordenadorimoveis = nullptr;
+    CorretorImoveis* corretorimoveis = nullptr;
     Imovel* imovel = nullptr;
 
     public:
@@ -359,7 +365,7 @@ class Visita{
     const std::string&getResultado() const{return resultado;}
     const std::string&getObservacoes() const{return observacoes;}
     Cliente* getCliente() const{return cliente;}
-    CoordenadorImoveis* getCoordenadorImoveis() const{return coordenadorimoveis;}
+    CorretorImoveis* getCorretorImoveis() const{return corretorimoveis;}
     Imovel* getImovel() const{return imovel;}
     void setIDVisita(int v){idVisita = v;}
     void setData(const std::chrono::year_month_day& v){data = v;}
@@ -369,7 +375,7 @@ class Visita{
     void setResultado(const std::string& v){resultado = v;}
     void setObservacoes(const std::string& v){observacoes = v;}
     void setCliente(Cliente* v){cliente = v;}
-    void setCoordenadorImoveis(CoordenadorImoveis* v){coordenadorimoveis = v;}
+    void setCorretorImoveis(CorretorImoveis* v){corretorimoveis = v;}
     void setImovel(Imovel* v){imovel = v;}
 };
 
@@ -509,3 +515,22 @@ class Contrato{
     void setAditivo(const std::vector<Aditivo>& v){aditivo = v;}
     void setCliente(Cliente* v){cliente = v;}
 };
+
+inline void destruirEndereco(Endereco* e){
+    if(e == nullptr) return;
+    if(e->getMunicipio() != nullptr){
+        delete e->getMunicipio()->getEstado();
+        delete e->getMunicipio();
+    }
+    if(e->getLogradouro() != nullptr){
+        delete e->getLogradouro()->getTipoLogradouro();
+        delete e->getLogradouro();
+    }
+    delete e;
+}
+
+inline void destruirPessoa(Pessoa* p){
+    if(p == nullptr) return;
+    destruirEndereco(p->getEndereco());
+    delete p;
+}
