@@ -201,37 +201,46 @@ class ContratoManager
 public:
     ContratoManager(DAOManager *d) : daoManager(d) {}
 
-    bool selecionarClienteEImovel(int idCliente, int idImovel)
+    void selecionarClienteEImovel(int idCliente, int idImovel)
     {
         Cliente *cliente = daoManager->getClienteDAO()->retrieve(idCliente);
+        if (cliente == nullptr)
+            throw "Cliente inexistente";
+
         Imovel *imovel = daoManager->getImovelDAO()->retrieve(idImovel);
-        if (cliente == nullptr || imovel == nullptr)
-            return false;
+        if (imovel == nullptr)
+            throw "Imovel inexistente";
         if (imovel->getSituacao() != "disponivel")
-            return false;
+            throw "Imovel indisponivel";
 
-        contratoAtual = daoManager->getContratoDAO()->create();
-        if (contratoAtual == nullptr)
-            return false;
-
-        contratoAtual->setCliente(cliente);
-        contratoAtual->setImovel(imovel);
-        contratoAtual->setSituacao(SituacaoContrato::EmElaboracao);
-        return daoManager->getContratoDAO()->update(contratoAtual);
+        Contrato *contrato = daoManager->getContratoDAO()->create();
+        contrato->setCliente(cliente);
+        contrato->setImovel(imovel);
+        contrato->setSituacao(SituacaoContrato::EmElaboracao);
+        if (!daoManager->getContratoDAO()->update(contrato))
+        {
+            delete contrato;
+            throw "Nao foi possivel criar o contrato";
+        }
+        contratoAtual = contrato;
     }
 
-    bool informarCondicoes(double valor, int prazo, const std::chrono::year_month_day &dataInicio, const std::string &garantia)
+    void informarCondicoes(double valor, int prazo, const std::chrono::year_month_day &dataInicio, const std::string &garantia)
     {
         if (contratoAtual == nullptr)
-            return false;
+            throw "Nenhum contrato selecionado";
         if (contratoAtual->getSituacao() != SituacaoContrato::EmElaboracao)
-            return false;
-        if (valor <= 0 || prazo <= 0 || !dataInicio.ok())
-            return false;
+            throw "O contrato precisa estar em elaboracao";
+        if (valor <= 0)
+            throw "Valor invalido";
+        if (prazo <= 0)
+            throw "Prazo invalido";
+        if (!dataInicio.ok())
+            throw "Data invalida";
 
         Imovel *imovel = contratoAtual->getImovel();
         if (imovel == nullptr)
-            return false;
+            throw "Contrato sem imovel";
 
         contratoAtual->setValor(valor);
         contratoAtual->setPrazo(prazo);
@@ -239,98 +248,112 @@ public:
         contratoAtual->setGarantia(garantia);
         contratoAtual->setSituacao(SituacaoContrato::Elaborado);
         if (!daoManager->getContratoDAO()->update(contratoAtual))
-            return false;
+            throw "Nao foi possivel salvar o contrato";
 
         imovel->setSituacao("locado");
-        return daoManager->getImovelDAO()->update(imovel);
+        if (!daoManager->getImovelDAO()->update(imovel))
+            throw "Nao foi possivel atualizar o imovel";
     }
 
-    bool selecionarContrato(int idContrato)
+    void selecionarContrato(int idContrato)
     {
-        contratoAtual = daoManager->getContratoDAO()->retrieve(idContrato);
-        return contratoAtual != nullptr;
+        Contrato *contrato = daoManager->getContratoDAO()->retrieve(idContrato);
+        if (contrato == nullptr)
+            throw "Contrato inexistente";
+        contratoAtual = contrato;
     }
 
-    bool informarCondicoesRenovacao(int novoPrazo, double novoValor)
+    void informarCondicoesRenovacao(int novoPrazo, double novoValor)
     {
         if (contratoAtual == nullptr)
-            return false;
-        if (novoPrazo <= 0 || novoValor <= 0)
-            return false;
+            throw "Nenhum contrato selecionado";
+        if (contratoAtual->getSituacao() == SituacaoContrato::Cancelado)
+            throw "Contrato cancelado nao pode ser renovado";
+        if (novoPrazo <= 0)
+            throw "Prazo invalido";
+        if (novoValor <= 0)
+            throw "Valor invalido";
 
         contratoAtual->setPrazo(novoPrazo);
         contratoAtual->setValor(novoValor);
-        return daoManager->getContratoDAO()->update(contratoAtual);
+        if (!daoManager->getContratoDAO()->update(contratoAtual))
+            throw "Nao foi possivel salvar o contrato";
     }
 
-    bool informarMotivoEConfirmar(const std::string &motivo)
+    void informarMotivoEConfirmar(const std::string &motivo)
     {
         if (contratoAtual == nullptr)
-            return false;
+            throw "Nenhum contrato selecionado";
         if (contratoAtual->getSituacao() == SituacaoContrato::Cancelado)
-            return false;
+            throw "Contrato ja cancelado";
         if (motivo.empty())
-            return false;
+            throw "Motivo vazio";
 
         contratoAtual->setMotivoCancelamento(motivo);
         contratoAtual->setSituacao(SituacaoContrato::Cancelado);
         if (!daoManager->getContratoDAO()->update(contratoAtual))
-            return false;
+            throw "Nao foi possivel salvar o contrato";
 
         Imovel *imovel = contratoAtual->getImovel();
         if (imovel != nullptr)
         {
             imovel->setSituacao("disponivel");
-            return daoManager->getImovelDAO()->update(imovel);
+            if (!daoManager->getImovelDAO()->update(imovel))
+                throw "Nao foi possivel atualizar o imovel";
         }
-
-        return true;
     }
 
-    bool registrarPendenciasEPrazos(const std::string &descricao, const std::chrono::year_month_day &prazo)
+    void registrarPendenciasEPrazos(const std::string &descricao, const std::chrono::year_month_day &prazo)
     {
         if (contratoAtual == nullptr)
-            return false;
-        if (descricao.empty() || !prazo.ok())
-            return false;
+            throw "Nenhum contrato selecionado";
+        if (descricao.empty())
+            throw "Descricao vazia";
+        if (!prazo.ok())
+            throw "Data invalida";
 
         Pendencia *pendencia = daoManager->getPendenciaDAO()->create();
-        if (pendencia == nullptr)
-            return false;
-
         pendencia->setDescricaoPendencia(descricao);
         pendencia->setPrazo(prazo);
         if (!daoManager->getPendenciaDAO()->update(pendencia))
-            return false;
+        {
+            delete pendencia;
+            throw "Nao foi possivel salvar a pendencia";
+        }
 
         auto lista = contratoAtual->getPendencia();
         lista.push_back(*pendencia);
         contratoAtual->setPendencia(lista);
-        return daoManager->getContratoDAO()->update(contratoAtual);
+        if (!daoManager->getContratoDAO()->update(contratoAtual))
+            throw "Nao foi possivel salvar o contrato";
     }
 
-    bool atualizarSituacao()
+    void atualizarSituacao()
     {
         if (contratoAtual == nullptr)
-            return false;
+            throw "Nenhum contrato selecionado";
         if (contratoAtual->getSituacao() != SituacaoContrato::Elaborado)
-            return false;
+            throw "O contrato precisa estar elaborado";
 
         contratoAtual->setSituacao(SituacaoContrato::AguardandoAssinatura);
-        return daoManager->getContratoDAO()->update(contratoAtual);
+        if (!daoManager->getContratoDAO()->update(contratoAtual))
+            throw "Nao foi possivel salvar o contrato";
     }
 
-    bool registrarDataEFormaEnvio(const std::chrono::year_month_day &data, const std::string &formaEnvio)
+    void registrarDataEFormaEnvio(const std::chrono::year_month_day &data, const std::string &formaEnvio)
     {
         if (contratoAtual == nullptr)
-            return false;
+            throw "Nenhum contrato selecionado";
         if (contratoAtual->getSituacao() != SituacaoContrato::AguardandoAssinatura)
-            return false;
-        if (!data.ok() || formaEnvio.empty())
-            return false;
+            throw "O contrato precisa estar aguardando assinatura";
+        if (!data.ok())
+            throw "Data invalida";
+        if (formaEnvio.empty())
+            throw "Forma de envio vazia";
 
         contratoAtual->setDataEnvio(data);
         contratoAtual->setFormaEnvio(formaEnvio);
-        return daoManager->getContratoDAO()->update(contratoAtual);
+        if (!daoManager->getContratoDAO()->update(contratoAtual))
+            throw "Nao foi possivel salvar o contrato";
     }
 };

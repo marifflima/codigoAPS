@@ -1,11 +1,11 @@
 #include <iostream>
 #include <string>
 #include <chrono>
+#include <cstdio>
 
 #include "Managers.cpp"
 
-std::string descricaoSituacao(SituacaoContrato s)
-{
+std::string descricaoSituacao(SituacaoContrato s){
     switch (s)
     {
     case SituacaoContrato::EmElaboracao:
@@ -22,15 +22,36 @@ std::string descricaoSituacao(SituacaoContrato s)
     return "?";
 }
 
-std::chrono::year_month_day lerData()
-{
+template <typename T>
+T lerNumero(){
+    T numero;
+    while (!(std::cin >> numero))
+    {
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+        std::cout << "Valor invalido, digite novamente: ";
+    }
+    std::cin.ignore(10000, '\n');
+    return numero;
+}
+
+std::string lerTexto(){
+    std::string texto;
+    std::getline(std::cin, texto);
+    return texto;
+}
+
+std::chrono::year_month_day lerData(){
     int dia, mes, ano;
-    std::cin >> dia >> mes >> ano;
+    std::string linha = lerTexto();
+    if (std::sscanf(linha.c_str(), "%d%*[ /-]%d%*[ /-]%d", &dia, &mes, &ano) != 3)
+        return std::chrono::year_month_day{};
+    if (dia < 1 || dia > 31 || mes < 1 || mes > 12)
+        return std::chrono::year_month_day{};
     return std::chrono::year_month_day{std::chrono::year{ano}, std::chrono::month{(unsigned)mes}, std::chrono::day{(unsigned)dia}};
 }
 
-void inserirDados(DAOManager &daoManager)
-{
+void inserirDados(DAOManager &daoManager){
     const char *nomes[] = {"Maria Silva", "Joao Souza"};
     for (const char *nome : nomes)
     {
@@ -53,189 +74,211 @@ void inserirDados(DAOManager &daoManager)
     }
 }
 
-void listarContratos(DAOManager &daoManager)
-{
-    std::cout << "Listando os contratos" << std::endl;
+void listarClientes(DAOManager &daoManager){
+    int total;
+    Cliente **clientes = daoManager.getClienteDAO()->list(total);
+
+    std::cout << "--- CLIENTES ---" << std::endl;
+    for (int i = 0; i < total; i++)
+        std::cout << clientes[i]->getIDCliente() << " - " << clientes[i]->getPessoa()->getNome() << std::endl;
+    std::cout << std::endl;
+}
+
+void listarImoveisDisponiveis(DAOManager &daoManager){
+    int total;
+    Imovel **imoveis = daoManager.getImovelDAO()->list(total);
+
+    std::cout << "--- IMOVEIS DISPONIVEIS ---" << std::endl;
+    for (int i = 0; i < total; i++)
+        if (imoveis[i]->getSituacao() == "disponivel")
+            std::cout << imoveis[i]->getIDImovel() << " - " << imoveis[i]->getTipo() << " - R$ " << imoveis[i]->getValor() << std::endl;
+    std::cout << std::endl;
+}
+
+void listarContratos(DAOManager &daoManager){
     int total;
     Contrato **contratos = daoManager.getContratoDAO()->list(total);
+
+    std::cout << "--- CONTRATOS ---" << std::endl;
+    if (total == 0)
+        std::cout << "Nenhum contrato cadastrado." << std::endl;
+
     for (int i = 0; i < total; i++)
     {
-        std::cout << "id:" << contratos[i]->getIDContrato() << " situacao:" << descricaoSituacao(contratos[i]->getSituacao()) << " valor:" << contratos[i]->getValor() << " prazo:" << contratos[i]->getPrazo() << " pendencias:" << contratos[i]->getPendencia().size();
-        if (!contratos[i]->getFormaEnvio().empty())
-            std::cout << " envio:" << contratos[i]->getFormaEnvio();
+        std::cout << "Contrato " << contratos[i]->getIDContrato() << std::endl;
+        std::cout << "  Situacao:   " << descricaoSituacao(contratos[i]->getSituacao()) << std::endl;
+        std::cout << "  Valor:      R$ " << contratos[i]->getValor() << std::endl;
+        std::cout << "  Prazo:      " << contratos[i]->getPrazo() << " meses" << std::endl;
         if (contratos[i]->getImovel())
-            std::cout << " imovel:" << contratos[i]->getImovel()->getIDImovel() << " (" << contratos[i]->getImovel()->getSituacao() << ")";
+            std::cout << "  Imovel:     " << contratos[i]->getImovel()->getIDImovel() << " (" << contratos[i]->getImovel()->getSituacao() << ")" << std::endl;
+        std::cout << "  Pendencias: " << contratos[i]->getPendencia().size() << std::endl;
+        if (!contratos[i]->getFormaEnvio().empty())
+            std::cout << "  Envio:      " << contratos[i]->getFormaEnvio() << std::endl;
         std::cout << std::endl;
     }
 }
 
-void elaborarContrato(DAOManager &daoManager, ContratoManager &contratoManager)
-{
-    std::cout << "Listando os clientes" << std::endl;
-    int totalClientes;
-    Cliente **clientes = daoManager.getClienteDAO()->list(totalClientes);
-    for (int i = 0; i < totalClientes; i++)
+void selecionarClienteEImovel(DAOManager &daoManager, ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
     {
-        std::cout << "id:" << clientes[i]->getIDCliente();
-        if (clientes[i]->getPessoa())
-            std::cout << " nome:" << clientes[i]->getPessoa()->getNome();
+        listarClientes(daoManager);
+        listarImoveisDisponiveis(daoManager);
+
+        std::cout << "Digite o id do cliente: ";
+        int idCliente = lerNumero<int>();
+        std::cout << "Digite o id do imovel: ";
+        int idImovel = lerNumero<int>();
         std::cout << std::endl;
-    }
 
-    std::cout << "Listando os imoveis disponiveis" << std::endl;
-    int totalImoveis;
-    Imovel **imoveis = daoManager.getImovelDAO()->list(totalImoveis);
-    for (int i = 0; i < totalImoveis; i++)
-        if (imoveis[i]->getSituacao() == "disponivel")
-            std::cout << "id:" << imoveis[i]->getIDImovel() << " tipo:" << imoveis[i]->getTipo() << " valor:" << imoveis[i]->getValor() << std::endl;
-
-    int idCliente, idImovel, prazo;
-    double valor;
-    std::cout << "Digite o id do cliente: ";
-    std::cin >> idCliente;
-    std::cout << "Digite o id do imovel: ";
-    std::cin >> idImovel;
-    std::cout << "Digite o valor: ";
-    std::cin >> valor;
-    std::cout << "Digite o prazo (em meses): ";
-    std::cin >> prazo;
-    std::cout << "Digite a data de inicio (dia mes ano): ";
-    std::chrono::year_month_day dataInicio = lerData();
-    std::cout << "Digite a garantia: ";
-    std::string garantia;
-    std::cin.ignore();
-    std::getline(std::cin, garantia);
-
-    if (valor <= 0 || prazo <= 0 || !dataInicio.ok())
-    {
-        std::cout << "Erro: valor, prazo ou data invalidos" << std::endl;
-        return;
+        contratoManager.selecionarClienteEImovel(idCliente, idImovel);
+        std::cout << "Contrato criado e em elaboracao. Use a opcao 2 para informar as condicoes." << std::endl;
     }
-    if (!contratoManager.selecionarClienteEImovel(idCliente, idImovel))
+    catch (char const *erro)
     {
-        std::cout << "Erro: cliente inexistente ou imovel inexistente/indisponivel" << std::endl;
-        return;
+        std::cout << "Erro ao selecionar cliente e imovel: " << erro << std::endl;
     }
-    if (!contratoManager.informarCondicoes(valor, prazo, dataInicio, garantia))
-    {
-        std::cout << "Erro: nao foi possivel registrar as condicoes" << std::endl;
-        return;
-    }
-    std::cout << "Contrato elaborado com SUCESSO" << std::endl;
+    std::cout << std::endl;
 }
 
-void renovarContrato(DAOManager &daoManager, ContratoManager &contratoManager)
-{
-    listarContratos(daoManager);
-
-    int idContrato, novoPrazo;
-    double novoValor;
-    std::cout << "Digite o id do contrato: ";
-    std::cin >> idContrato;
-    std::cout << "Digite o novo prazo (em meses): ";
-    std::cin >> novoPrazo;
-    std::cout << "Digite o novo valor: ";
-    std::cin >> novoValor;
-
-    if (!contratoManager.selecionarContrato(idContrato))
+void informarCondicoes(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
     {
-        std::cout << "Erro: contrato inexistente" << std::endl;
-        return;
+        std::cout << "Digite o valor: ";
+        double valor = lerNumero<double>();
+        std::cout << "Digite o prazo (em meses): ";
+        int prazo = lerNumero<int>();
+        std::cout << "Digite a data de inicio (dd/mm/aaaa): ";
+        std::chrono::year_month_day dataInicio = lerData();
+        std::cout << "Digite a garantia: ";
+        std::string garantia = lerTexto();
+        std::cout << std::endl;
+
+        contratoManager.informarCondicoes(valor, prazo, dataInicio, garantia);
+        std::cout << "Contrato elaborado com SUCESSO" << std::endl;
     }
-    if (!contratoManager.informarCondicoesRenovacao(novoPrazo, novoValor))
+    catch (char const *erro)
     {
-        std::cout << "Erro: prazo ou valor invalidos" << std::endl;
-        return;
+        std::cout << "Erro ao informar as condicoes: " << erro << std::endl;
     }
-    std::cout << "Contrato renovado com SUCESSO" << std::endl;
+    std::cout << std::endl;
 }
 
-void cancelarContrato(DAOManager &daoManager, ContratoManager &contratoManager)
-{
-    listarContratos(daoManager);
-
-    int idContrato;
-    std::cout << "Digite o id do contrato: ";
-    std::cin >> idContrato;
-    std::cout << "Digite o motivo do cancelamento: ";
-    std::string motivo;
-    std::cin.ignore();
-    std::getline(std::cin, motivo);
-
-    if (!contratoManager.selecionarContrato(idContrato))
+void selecionarContrato(DAOManager &daoManager, ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
     {
-        std::cout << "Erro: contrato inexistente" << std::endl;
-        return;
+        listarContratos(daoManager);
+
+        std::cout << "Digite o id do contrato: ";
+        int idContrato = lerNumero<int>();
+        std::cout << std::endl;
+
+        contratoManager.selecionarContrato(idContrato);
+        std::cout << "Contrato " << idContrato << " selecionado" << std::endl;
     }
-    if (!contratoManager.informarMotivoEConfirmar(motivo))
+    catch (char const *erro)
     {
-        std::cout << "Erro: motivo vazio ou contrato ja cancelado" << std::endl;
-        return;
+        std::cout << "Erro ao selecionar o contrato: " << erro << std::endl;
     }
-    std::cout << "Contrato cancelado com SUCESSO" << std::endl;
+    std::cout << std::endl;
 }
 
-void registrarPendencia(DAOManager &daoManager, ContratoManager &contratoManager)
-{
-    listarContratos(daoManager);
-
-    int idContrato;
-    std::cout << "Digite o id do contrato: ";
-    std::cin >> idContrato;
-    std::cout << "Digite o prazo da pendencia (dia mes ano): ";
-    std::chrono::year_month_day prazo = lerData();
-    std::cout << "Digite a descricao da pendencia: ";
-    std::string descricao;
-    std::cin.ignore();
-    std::getline(std::cin, descricao);
-
-    if (!contratoManager.selecionarContrato(idContrato))
+void informarCondicoesRenovacao(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
     {
-        std::cout << "Erro: contrato inexistente" << std::endl;
-        return;
+        std::cout << "Digite o novo prazo (em meses): ";
+        int novoPrazo = lerNumero<int>();
+        std::cout << "Digite o novo valor: ";
+        double novoValor = lerNumero<double>();
+        std::cout << std::endl;
+
+        contratoManager.informarCondicoesRenovacao(novoPrazo, novoValor);
+        std::cout << "Contrato renovado com SUCESSO" << std::endl;
     }
-    if (!contratoManager.registrarPendenciasEPrazos(descricao, prazo))
+    catch (char const *erro)
     {
-        std::cout << "Erro: descricao vazia ou prazo invalido" << std::endl;
-        return;
+        std::cout << "Erro ao renovar o contrato: " << erro << std::endl;
     }
-    std::cout << "Pendencia registrada com SUCESSO" << std::endl;
+    std::cout << std::endl;
 }
 
-void enviarContrato(DAOManager &daoManager, ContratoManager &contratoManager)
-{
-    listarContratos(daoManager);
+void informarMotivoEConfirmar(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
+    {
+        std::cout << "Digite o motivo do cancelamento: ";
+        std::string motivo = lerTexto();
+        std::cout << std::endl;
 
-    int idContrato;
-    std::cout << "Digite o id do contrato: ";
-    std::cin >> idContrato;
-    std::cout << "Digite a forma de envio: ";
-    std::string forma;
-    std::cin.ignore();
-    std::getline(std::cin, forma);
-
-    if (!contratoManager.selecionarContrato(idContrato))
-    {
-        std::cout << "Erro: contrato inexistente" << std::endl;
-        return;
+        contratoManager.informarMotivoEConfirmar(motivo);
+        std::cout << "Contrato cancelado com SUCESSO" << std::endl;
     }
-    if (!contratoManager.atualizarSituacao())
+    catch (char const *erro)
     {
-        std::cout << "Erro: o contrato precisa estar elaborado" << std::endl;
-        return;
+        std::cout << "Erro ao cancelar o contrato: " << erro << std::endl;
     }
-    std::chrono::year_month_day hoje{std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
-    if (!contratoManager.registrarDataEFormaEnvio(hoje, forma))
-    {
-        std::cout << "Erro: forma de envio vazia" << std::endl;
-        return;
-    }
-    std::cout << "Contrato enviado para assinatura com SUCESSO" << std::endl;
+    std::cout << std::endl;
 }
 
-int main()
-{
-    std::cout << "Bem vindo ao Sistema da Imobiliária Aatena" << std::endl;
+void registrarPendenciasEPrazos(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
+    {
+        std::cout << "Digite o prazo da pendencia (dd/mm/aaaa): ";
+        std::chrono::year_month_day prazo = lerData();
+        std::cout << "Digite a descricao da pendencia: ";
+        std::string descricao = lerTexto();
+        std::cout << std::endl;
+
+        contratoManager.registrarPendenciasEPrazos(descricao, prazo);
+        std::cout << "Pendencia registrada com SUCESSO" << std::endl;
+    }
+    catch (char const *erro)
+    {
+        std::cout << "Erro ao registrar a pendencia: " << erro << std::endl;
+    }
+    std::cout << std::endl;
+}
+
+void atualizarSituacao(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
+    {
+        contratoManager.atualizarSituacao();
+        std::cout << "Situacao atualizada para Aguardando assinatura" << std::endl;
+    }
+    catch (char const *erro)
+    {
+        std::cout << "Erro ao atualizar a situacao: " << erro << std::endl;
+    }
+    std::cout << std::endl;
+}
+
+void registrarDataEFormaEnvio(ContratoManager &contratoManager){
+    std::cout << std::endl;
+    try
+    {
+        std::cout << "Digite a forma de envio: ";
+        std::string forma = lerTexto();
+        std::cout << std::endl;
+
+        std::chrono::year_month_day hoje{std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
+        contratoManager.registrarDataEFormaEnvio(hoje, forma);
+        std::cout << "Data e forma de envio registradas com SUCESSO" << std::endl;
+    }
+    catch (char const *erro)
+    {
+        std::cout << "Erro ao registrar o envio: " << erro << std::endl;
+    }
+    std::cout << std::endl;
+}
+
+int main(){
+    std::cout << "Bem vindo ao Sistema da Imobiliaria Aatena" << std::endl;
+    std::cout << std::endl;
 
     DAOManager daoManager;
     ContratoManager contratoManager(&daoManager);
@@ -245,38 +288,59 @@ int main()
     do
     {
         std::cout << "--==Menu==--" << std::endl;
-        std::cout << "1) Elaborar contrato" << std::endl;
-        std::cout << "2) Renovar contrato" << std::endl;
-        std::cout << "3) Cancelar contrato" << std::endl;
-        std::cout << "4) Registrar pendencia e prazo" << std::endl;
-        std::cout << "5) Enviar contrato para assinatura" << std::endl;
-        std::cout << "6) Listar contratos" << std::endl;
+        std::cout << "1) Selecionar cliente e imovel" << std::endl;
+        std::cout << "2) Informar condicoes do contrato" << std::endl;
+        std::cout << "3) Selecionar contrato" << std::endl;
+        std::cout << "4) Informar condicoes da renovacao" << std::endl;
+        std::cout << "5) Informar motivo e confirmar cancelamento" << std::endl;
+        std::cout << "6) Registrar pendencias e prazos" << std::endl;
+        std::cout << "7) Atualizar situacao (aguardando assinatura)" << std::endl;
+        std::cout << "8) Registrar data e forma de envio" << std::endl;
+        std::cout << "9) Listar contratos" << std::endl;
         std::cout << std::endl;
         std::cout << "0) Sair" << std::endl;
+        std::cout << std::endl;
+        std::cout << "Opção: ";
 
-        std::cin >> opcao;
+        opcao = lerNumero<int>();
+
         switch (opcao)
         {
         case 1:
-            elaborarContrato(daoManager, contratoManager);
+            selecionarClienteEImovel(daoManager, contratoManager);
             break;
         case 2:
-            renovarContrato(daoManager, contratoManager);
+            informarCondicoes(contratoManager);
             break;
         case 3:
-            cancelarContrato(daoManager, contratoManager);
+            selecionarContrato(daoManager, contratoManager);
             break;
         case 4:
-            registrarPendencia(daoManager, contratoManager);
+            informarCondicoesRenovacao(contratoManager);
             break;
         case 5:
-            enviarContrato(daoManager, contratoManager);
+            informarMotivoEConfirmar(contratoManager);
             break;
         case 6:
+            registrarPendenciasEPrazos(contratoManager);
+            break;
+        case 7:
+            atualizarSituacao(contratoManager);
+            break;
+        case 8:
+            registrarDataEFormaEnvio(contratoManager);
+            break;
+        case 9:
+            std::cout << std::endl;
             listarContratos(daoManager);
             break;
+        case 0:
+            break;
         default:
+            std::cout << std::endl;
+            std::cout << "Opção invalida" << std::endl;
+            std::cout << std::endl;
             break;
         }
-    } while (opcao);
+    } while (opcao != 0);
 }
