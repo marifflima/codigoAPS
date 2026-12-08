@@ -20,13 +20,6 @@
      Abra o terminal na pasta do projeto e execute:
  
          g++ -std=c++20 main.cpp -o imobiliaria
- 
- - Visual Studio Code
- 
-     Se usar o botao "Run" do VS Code, ele pode compilar todos os .cpp da
-     pasta e gerar erro. Nesse caso, compile pelo terminal com o comando
-     acima, ou ajuste o "args" do tasks.json para compilar apenas
-     o main.cpp com "-std=c++20".
 
 ## Como executar
  
